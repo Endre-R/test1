@@ -112,6 +112,7 @@ async function showRoute(lat, lon, name) {
     if (data.code !== "Ok" || !data.routes.length) throw new Error("Ingen rute");
 
     const route = data.routes[0];
+    prepareEta(route);
     clearRoute();
     routeLine = L.geoJSON(route.geometry, {
       style: { color: "#4da3ff", weight: 6, opacity: 0.9 },
@@ -141,10 +142,53 @@ function clearRoute() {
   if (routeLine) map.removeLayer(routeLine);
   if (routeTarget) map.removeLayer(routeTarget);
   routeLine = routeTarget = null;
+  etaRoute = null;
+  $("eta").hidden = true;
   $("routeInfo").textContent = "";
   $("routeClear").hidden = true;
   $("routeClose").textContent = "Lukk";
 }
+
+// ---------------------------------------------------------------------
+//  Estimert ankomst: "Fremme ca. 14:35 · 42 km igjen"
+// ---------------------------------------------------------------------
+//  Vi finner punktet på ruten som er nærmest deg, legger sammen resten av ruten,
+//  og bruker samme snittfart som OSRM regnet med for hele turen.
+let etaRoute = null; // { points: [[lat, lon], ...], restFrom: [meter igjen fra punkt i], secPerMeter }
+
+function prepareEta(route) {
+  const points = route.geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+  const restFrom = new Array(points.length).fill(0);
+  for (let i = points.length - 2; i >= 0; i--) {
+    restFrom[i] = restFrom[i + 1] + distanceMeters(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
+  }
+  etaRoute = { points, restFrom, secPerMeter: route.duration / Math.max(route.distance, 1) };
+  updateEta();
+}
+
+function updateEta() {
+  if (!etaRoute || !lastPos) return;
+  const { latitude, longitude } = lastPos.coords;
+
+  // Nærmeste punkt på ruten
+  let best = 0, bestDist = Infinity;
+  etaRoute.points.forEach(([lat, lon], i) => {
+    const d = distanceMeters(latitude, longitude, lat, lon);
+    if (d < bestDist) { bestDist = d; best = i; }
+  });
+
+  const meters = etaRoute.restFrom[best] + bestDist;
+  if (meters < 100) {
+    $("eta").textContent = "🏁 Du er fremme!";
+  } else {
+    const arrive = new Date(Date.now() + meters * etaRoute.secPerMeter * 1000);
+    const clock = arrive.toLocaleTimeString("no-NO", { hour: "2-digit", minute: "2-digit" });
+    const km = meters < 10000 ? (meters / 1000).toFixed(1) : Math.round(meters / 1000);
+    $("eta").textContent = "Fremme ca. " + clock + " · " + km + " km igjen";
+  }
+  $("eta").hidden = false;
+}
+setInterval(updateEta, 5000); // oppdater hvert 5. sekund
 
 // ---------------------------------------------------------------------
 //  Hold fingeren stille på kartet i 3 sekunder for å velge mål der
@@ -152,7 +196,7 @@ function clearRoute() {
 //  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
 //  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
 const HOLD_MS = 3000;
-const ROUTE_VERSION = "v9"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+const ROUTE_VERSION = "v10"; // vises nederst på startskjermen, så du ser at ny fil er lastet
 if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
 
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.

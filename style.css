@@ -27,7 +27,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
 
 #panel { background: var(--panel); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "speed clock" "speed weather" "next next";
+  display: grid; grid-template-columns: auto 1fr; grid-template-areas: "speed clock" "speed weather" "next next" "eta eta";
   gap: 4px 16px; align-items: center; }
 
 #speedBox { grid-area: speed; display: flex; flex-direction: column; align-items: center; }
@@ -45,6 +45,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 #wxNext { grid-area: next; display: flex; gap: 16px; color: var(--dim); }
 .wxHour { display: flex; align-items: center; gap: 4px; font-size: 15px; }
 .wxHour img { width: 24px; height: 24px; }
+
+#eta { grid-area: eta; font-size: 20px; font-weight: 700; color: #4da3ff; text-align: center; }
 
 #recenter { position: absolute; right: 12px; top: 12px; z-index: 1000; width: 52px; height: 52px;
   border-radius: 50%; border: 0; font-size: 26px; background: var(--panel); color: var(--ink); }
@@ -73,7 +75,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 /* Liggende telefon (f.eks. i holder på styret): kart til venstre, panel til høyre */
 @media (orientation: landscape) {
   #app { grid-template-rows: 1fr; grid-template-columns: 1fr 320px; }
-  #panel { grid-template-columns: 1fr; grid-template-areas: "clock" "speed" "weather" "next"; align-content: center; }
+  #panel { grid-template-columns: 1fr; grid-template-areas: "clock" "speed" "weather" "next" "eta"; align-content: center; }
   #clock, #weather { justify-content: center; text-align: center; }
 }
 
