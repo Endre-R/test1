@@ -140,47 +140,78 @@ function clearRoute() {
 // ---------------------------------------------------------------------
 //  Hold fingeren stille på kartet i 3 sekunder for å velge mål der
 // ---------------------------------------------------------------------
+//  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
+//  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
+const HOLD_MS = 3000;
+const ROUTE_VERSION = "v8"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
+
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.
 $("startBtn").addEventListener("click", setupLongPress);
 
 function setupLongPress() {
   const el = map.getContainer();
-  const fingers = new Set(); // hvor mange fingre er på skjermen
-  let timer = null;
-  let startX = 0, startY = 0;
+  let timer = null, tick = null;
+  let startX = 0, startY = 0, startPoint = null;
 
   const cancel = () => {
     clearTimeout(timer);
-    timer = null;
+    clearInterval(tick);
+    timer = tick = null;
+    if ($("status").dataset.hold) {
+      $("status").textContent = "";
+      delete $("status").dataset.hold;
+    }
   };
 
-  el.addEventListener("pointerdown", (e) => {
-    fingers.add(e.pointerId);
+  const begin = (x, y) => {
     cancel();
-    if (fingers.size > 1) return; // to fingre = zoom, ikke langt trykk
-    startX = e.clientX;
-    startY = e.clientY;
-    const latlng = map.mouseEventToLatLng(e);
+    startX = x;
+    startY = y;
+    // Husk punktet under fingeren nå (kartet kan flytte seg litt når GPS-en oppdaterer)
+    const r = el.getBoundingClientRect();
+    startPoint = map.containerPointToLatLng([x - r.left, y - r.top]);
+
+    // Nedtelling i hjørnet, så du ser at den har skjønt at du holder inne
+    let left = HOLD_MS / 1000;
+    tick = setInterval(() => {
+      left--;
+      if (left > 0) {
+        $("status").dataset.hold = "1";
+        $("status").textContent = "Hold for å velge mål … " + left;
+      }
+    }, 1000);
+
     timer = setTimeout(() => {
-      timer = null;
-      if (navigator.vibrate) navigator.vibrate(60); // liten dirring som kvittering (Android)
+      const target = startPoint;
+      cancel();
+      if (navigator.vibrate) navigator.vibrate(60); // liten dirring som kvittering
+      follow = false; // ikke la kartet hoppe vekk mens ruten tegnes
       $("routePanel").hidden = false;
       $("routeResults").textContent = "";
-      showRoute(latlng.lat, latlng.lng, "Valgt punkt");
-    }, 3000);
-  });
-
-  // Flytter du fingeren mer enn litt, er det kartdraging og ikke et langt trykk
-  el.addEventListener("pointermove", (e) => {
-    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel();
-  });
-
-  const up = (e) => {
-    fingers.delete(e.pointerId);
-    cancel();
+      showRoute(target.lat, target.lng, "Valgt punkt");
+    }, HOLD_MS);
   };
-  el.addEventListener("pointerup", up);
-  el.addEventListener("pointercancel", up);
+
+  const move = (x, y) => {
+    // Litt slingring i fingeren er greit, men drar du kartet, avbrytes det
+    if (timer && Math.hypot(x - startX, y - startY) > 25) cancel();
+  };
+
+  // Telefon
+  el.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return cancel(); // to fingre = zoom
+    begin(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  el.addEventListener("touchmove", (e) => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  el.addEventListener("touchend", cancel);
+  // NB: ikke "touchcancel" eller "pointercancel" her. Android sender dem når den
+  // oppdager et langt trykk, og det var det som stoppet forrige versjon.
+
+  // PC med mus
+  el.addEventListener("mousedown", (e) => { if (e.button === 0 && !e.sourceCapabilities?.firesTouchEvents) begin(e.clientX, e.clientY); });
+  el.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+  el.addEventListener("mouseup", cancel);
 
   // Ikke vis telefonens egen meny når du holder inne
   el.addEventListener("contextmenu", (e) => e.preventDefault());
