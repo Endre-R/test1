@@ -112,8 +112,8 @@ async function showRoute(lat, lon, name) {
     if (data.code !== "Ok" || !data.routes.length) throw new Error("Ingen rute");
 
     const route = data.routes[0];
-    prepareEta(route);
-    clearRoute();
+    clearRoute();       // fjern gammel rute FØRST (den nullstiller også ankomsttiden)
+    prepareEta(route);  // ... og regn ut ankomsttid for den nye
     routeLine = L.geoJSON(route.geometry, {
       style: { color: "#4da3ff", weight: 6, opacity: 0.9 },
     }).addTo(map);
@@ -163,6 +163,8 @@ function prepareEta(route) {
     restFrom[i] = restFrom[i + 1] + distanceMeters(points[i][0], points[i][1], points[i + 1][0], points[i + 1][1]);
   }
   etaRoute = { points, restFrom, secPerMeter: route.duration / Math.max(route.distance, 1) };
+  $("eta").textContent = "Fremme ca. …"; // plassholder til første utregning
+  $("eta").hidden = false;
   updateEta();
 }
 
@@ -196,7 +198,7 @@ setInterval(updateEta, 5000); // oppdater hvert 5. sekund
 //  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
 //  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
 const HOLD_MS = 3000;
-const ROUTE_VERSION = "v11"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+const ROUTE_VERSION = "v12"; // vises nederst på startskjermen, så du ser at ny fil er lastet
 if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
 
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.
