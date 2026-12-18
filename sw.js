@@ -1,6 +1,6 @@
 // Service worker: lagrer appens egne filer så den åpner raskt og kan installeres.
 // Kart og vær hentes alltid fra nettet. Øk versjonsnummeret når du endrer filer.
-const CACHE = "kjoreapp-v2";
+const CACHE = "kjoreapp-v3";
 const FILES = ["./", "index.html", "style.css", "app.js", "weather.js", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));

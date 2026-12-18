@@ -43,10 +43,11 @@ function startClock() {
 function startMap() {
   map = L.map("map", { zoomControl: false }).setView([59.91, 10.75], 15); // Oslo til GPS svarer
 
-  // Mørkt kart fra CARTO (bygget på OpenStreetMap). Bytt "dark_all" med "voyager" for lyst kart.
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+  // Kart fra OpenStreetMap (gratis, ingen nøkkel). Gjøres mørkt med et CSS-filter i style.css
+  // (.leaflet-tile-pane). Fjern den regelen der hvis du vil ha lyst kart.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
-    attribution: "© OpenStreetMap, © CARTO",
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bidragsytere',
   }).addTo(map);
 
   // Markør: en pil laget med SVG
