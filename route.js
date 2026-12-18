@@ -15,7 +15,14 @@ $("routeBtn").addEventListener("click", () => {
   $("routePanel").hidden = false;
   $("routeQuery").focus();
 });
-$("routeClose").addEventListener("click", () => ($("routePanel").hidden = true));
+// "Start tur" (eller "Lukk" når det ikke er noen rute): lukk panelet, zoom inn på deg og følg
+$("routeClose").addEventListener("click", () => {
+  $("routePanel").hidden = true;
+  if (routeLine && lastPos) {
+    follow = true;
+    map.setView([lastPos.coords.latitude, lastPos.coords.longitude], 16);
+  }
+});
 $("routeClear").addEventListener("click", clearRoute);
 
 $("routeForm").addEventListener("submit", async (e) => {
@@ -119,6 +126,7 @@ async function showRoute(lat, lon, name) {
     const time = min < 60 ? min + " min" : Math.floor(min / 60) + " t " + (min % 60) + " min";
     $("routeInfo").textContent = name + ": " + km + " km · ca. " + time;
     $("routeClear").hidden = false;
+    $("routeClose").textContent = "Start tur";
 
     // Vis hele ruten, og slutt å følge til du trykker ◎
     follow = false;
@@ -135,6 +143,7 @@ function clearRoute() {
   routeLine = routeTarget = null;
   $("routeInfo").textContent = "";
   $("routeClear").hidden = true;
+  $("routeClose").textContent = "Lukk";
 }
 
 // ---------------------------------------------------------------------
@@ -143,7 +152,7 @@ function clearRoute() {
 //  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
 //  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
 const HOLD_MS = 3000;
-const ROUTE_VERSION = "v8"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+const ROUTE_VERSION = "v9"; // vises nederst på startskjermen, så du ser at ny fil er lastet
 if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
 
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.
