@@ -41,7 +41,10 @@ function startClock() {
 //  Kart (ferdig)
 // ---------------------------------------------------------------------
 function startMap() {
-  map = L.map("map", { zoomControl: false }).setView([59.91, 10.75], 15); // Oslo til GPS svarer
+  sizeRotatingMap(); // rotate.js: gjør kartet stort nok til å kunne snus
+  // attributionControl: false fordi kreditten står i #credits (den skal ikke snus med kartet)
+  map = L.map("map", { zoomControl: false, attributionControl: false }).setView([59.91, 10.75], 16); // Oslo til GPS svarer
+  sizeRotatingMap();
 
   // Kart fra OpenStreetMap (gratis, ingen nøkkel). Gjøres mørkt med et CSS-filter i style.css
   // (.leaflet-tile-pane). Fjern den regelen der hvis du vil ha lyst kart.
@@ -54,11 +57,11 @@ function startMap() {
   const arrow = `<div><svg viewBox="0 0 24 24"><path d="M12 2 L20 21 L12 16 L4 21 Z"
       fill="#3ddc97" stroke="#000" stroke-width="1.5"/></svg></div>`;
   meMarker = L.marker([59.91, 10.75], {
-    icon: L.divIcon({ className: "me", html: arrow, iconSize: [28, 28] }),
+    icon: L.divIcon({ className: "me", html: arrow, iconSize: [48, 48] }),
   }).addTo(map);
 
   // Drar du i kartet, slutter det å følge deg. Trykk ◎ for å følge igjen.
-  map.on("dragstart", () => (follow = false));
+  map.on("dragstart", () => { follow = false; applyRotation(); }); // tilbake til nord opp
   $("recenter").addEventListener("click", () => {
     follow = true;
     if (lastPos) map.setView([lastPos.coords.latitude, lastPos.coords.longitude]);
@@ -183,6 +186,7 @@ function rotateArrow(heading) {
 
   const arrow = meMarker.getElement().querySelector("div");
   arrow.style.transform = `rotate(${heading}deg)`;
+  setHeading(heading); // rotate.js: snu kartet så du kjører rett opp
 }
 
 // TODO 6 (bonus) står i weather.js.

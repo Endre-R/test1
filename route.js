@@ -20,7 +20,7 @@ $("routeClose").addEventListener("click", () => {
   $("routePanel").hidden = true;
   if (routeLine && lastPos) {
     follow = true;
-    map.setView([lastPos.coords.latitude, lastPos.coords.longitude], 16);
+    map.setView([lastPos.coords.latitude, lastPos.coords.longitude], 17);
   }
 });
 $("routeClear").addEventListener("click", clearRoute);
@@ -117,7 +117,6 @@ async function showRoute(lat, lon, name) {
     routeLine = L.geoJSON(route.geometry, {
       style: { color: "#4da3ff", weight: 6, opacity: 0.9 },
     }).addTo(map);
-    map.attributionControl.addAttribution("Søk: Nominatim · Rute: OSRM"); // legges bare til én gang
     routeTarget = L.marker([lat, lon], {
       icon: L.divIcon({ className: "", html: '<div style="font-size:28px">🏁</div>', iconSize: [28, 28] }),
     }).addTo(map);
@@ -131,6 +130,7 @@ async function showRoute(lat, lon, name) {
 
     // Vis hele ruten, og slutt å følge til du trykker ◎
     follow = false;
+    applyRotation(); // nord opp mens du ser hele ruten
     map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
   } catch (err) {
     console.log(err);
@@ -167,7 +167,7 @@ function prepareEta(route) {
 }
 
 function updateEta() {
-  if (!etaRoute || !lastPos) return;
+  if (!etaRoute || !lastPos || !$("eta")) return;
   const { latitude, longitude } = lastPos.coords;
 
   // Nærmeste punkt på ruten
@@ -196,7 +196,7 @@ setInterval(updateEta, 5000); // oppdater hvert 5. sekund
 //  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
 //  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
 const HOLD_MS = 3000;
-const ROUTE_VERSION = "v10"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+const ROUTE_VERSION = "v11"; // vises nederst på startskjermen, så du ser at ny fil er lastet
 if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
 
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.
@@ -222,8 +222,7 @@ function setupLongPress() {
     startX = x;
     startY = y;
     // Husk punktet under fingeren nå (kartet kan flytte seg litt når GPS-en oppdaterer)
-    const r = el.getBoundingClientRect();
-    startPoint = map.containerPointToLatLng([x - r.left, y - r.top]);
+    startPoint = screenToLatLng(x, y); // rotate.js: tar hensyn til at kartet kan være snudd
 
     // Nedtelling i hjørnet, så du ser at den har skjønt at du holder inne
     let left = HOLD_MS / 1000;

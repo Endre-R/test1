@@ -22,7 +22,12 @@
   </section>
 
   <main id="app" hidden>
-    <div id="map"></div>
+    <div id="mapWrap">
+      <div id="map"></div>
+      <!-- Står utenfor selve kartet, så de ikke snus når kartet roterer -->
+      <div id="eta" hidden></div>
+      <div id="credits">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bidragsytere · Søk: Nominatim · Rute: OSRM</div>
+    </div>
     <button id="recenter" title="Følg meg">◎</button>
     <button id="routeBtn" title="Velg mål">🏁</button>
 
@@ -58,9 +63,6 @@
 
       <!-- BONUS (TODO 6): neste timer, f.eks. "14 ☁  15 🌧  16 🌧" -->
       <div id="wxNext"></div>
-
-      <!-- Vises når du har en rute: "Fremme ca. 14:35 · 42 km igjen" (route.js) -->
-      <div id="eta" hidden></div>
     </section>
 
     <div id="status"></div>
@@ -69,6 +71,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="weather.js"></script>
   <script src="app.js"></script>
+  <script src="rotate.js"></script>
   <script src="route.js"></script>
 </body>
 </html>
