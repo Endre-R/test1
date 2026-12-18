@@ -21,6 +21,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 /* Stående telefon: kart øverst, panel nederst */
 #app { height: 100%; display: grid; grid-template-rows: 1fr auto; position: relative; }
 #map { width: 100%; height: 100%; background: var(--bg); }
+/* Gjør det lyse OpenStreetMap-kartet mørkt (bare kartflisene, ikke pilen) */
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
 
 #panel { background: var(--panel); padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   display: grid; grid-template-columns: auto 1fr; grid-template-areas: "speed clock" "speed weather" "next next";
@@ -44,6 +46,23 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 
 #recenter { position: absolute; right: 12px; top: 12px; z-index: 1000; width: 52px; height: 52px;
   border-radius: 50%; border: 0; font-size: 26px; background: var(--panel); color: var(--ink); }
+
+#routeBtn { position: absolute; right: 12px; top: 72px; z-index: 1000; width: 52px; height: 52px;
+  border-radius: 50%; border: 0; font-size: 24px; background: var(--panel); color: var(--ink); }
+
+#routePanel { position: absolute; left: 12px; right: 76px; top: 12px; z-index: 1001; background: var(--panel);
+  border-radius: 12px; padding: 12px; display: grid; gap: 8px; max-height: 70%; overflow-y: auto; }
+#routeForm { display: flex; gap: 8px; }
+#routeQuery { flex: 1; min-width: 0; font-size: 18px; padding: 10px; border-radius: 8px; border: 0;
+  background: var(--bg); color: var(--ink); }
+#routePanel button { font-size: 16px; padding: 10px 14px; border: 0; border-radius: 8px;
+  background: var(--accent); color: #062; font-weight: 700; }
+#routeResults button { display: block; width: 100%; text-align: left; margin-top: 6px;
+  background: var(--bg); color: var(--ink); font-weight: 400; }
+#routeInfo { color: var(--ink); font-size: 18px; }
+#routeInfo:empty { display: none; }
+.routeButtons { display: flex; gap: 8px; justify-content: flex-end; }
+#routePanel .routeButtons button { background: var(--bg); color: var(--ink); }
 
 #status { position: absolute; left: 12px; top: 12px; z-index: 1000; background: #000a;
   padding: 4px 10px; border-radius: 8px; font-size: 14px; }

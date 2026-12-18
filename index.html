@@ -23,6 +23,21 @@
   <main id="app" hidden>
     <div id="map"></div>
     <button id="recenter" title="Følg meg">◎</button>
+    <button id="routeBtn" title="Velg mål">🏁</button>
+
+    <!-- Velg mål: søk etter sted og vis veien dit (route.js) -->
+    <section id="routePanel" hidden>
+      <form id="routeForm">
+        <input id="routeQuery" type="search" placeholder="Hvor skal du? F.eks. Kragerø" autocomplete="off">
+        <button type="submit">Søk</button>
+      </form>
+      <div id="routeResults"></div>
+      <div id="routeInfo"></div>
+      <div class="routeButtons">
+        <button id="routeClear" type="button" hidden>Fjern rute</button>
+        <button id="routeClose" type="button">Lukk</button>
+      </div>
+    </section>
 
     <section id="panel">
       <div id="speedBox">
@@ -50,5 +65,6 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="weather.js"></script>
   <script src="app.js"></script>
+  <script src="route.js"></script>
 </body>
 </html>
