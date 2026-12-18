@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1116">
+  <title>Kjøreapp</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/app-192.png">
+  <!-- Leaflet: kartbiblioteket. Lastes fra unpkg. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Startskjerm: vises til du trykker Start (nettleseren krever et trykk før GPS og "hold skjermen våken") -->
+  <section id="start">
+    <h1>Kjøreapp</h1>
+    <p>Kart, fart, klokke og vær der du er.</p>
+    <p class="warn">Fest telefonen i holder før du kjører. Ikke trykk på skjermen mens du kjører.</p>
+    <button id="startBtn">Start</button>
+  </section>
+
+  <main id="app" hidden>
+    <div id="map"></div>
+    <button id="recenter" title="Følg meg">◎</button>
+
+    <section id="panel">
+      <div id="speedBox">
+        <span id="speed">--</span>
+        <span class="unit">km/t</span>
+      </div>
+
+      <div id="clock">--:--</div>
+
+      <div id="weather">
+        <img id="wxIcon" src="icons/cloud.svg" alt="">
+        <div>
+          <div id="wxTemp">--°</div>
+          <div id="wxMore">Henter vær …</div>
+        </div>
+      </div>
+
+      <!-- BONUS (TODO 6): neste timer, f.eks. "14 ☁  15 🌧  16 🌧" -->
+      <div id="wxNext"></div>
+    </section>
+
+    <div id="status"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="weather.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
