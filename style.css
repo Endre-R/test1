@@ -20,7 +20,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
 
 /* Stående telefon: kart øverst, panel nederst */
 #app { height: 100%; display: grid; grid-template-rows: 1fr auto; position: relative; }
-#map { width: 100%; height: 100%; background: var(--bg); }
+#map { width: 100%; height: 100%; background: var(--bg);
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Gjør det lyse OpenStreetMap-kartet mørkt (bare kartflisene, ikke pilen) */
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
 

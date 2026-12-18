@@ -32,18 +32,20 @@ async function searchPlace(q) {
   const box = $("routeResults");
   box.textContent = "Søker …";
 
-  let url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=no&q="
-    + encodeURIComponent(q);
-  if (lastPos) {
-    // Foretrekk treff i nærheten av deg (ca. 2 grader i hver retning), men tillat andre
-    const { latitude: la, longitude: lo } = lastPos.coords;
-    url += "&viewbox=" + [lo - 2, la + 2, lo + 2, la - 2].map((n) => n.toFixed(4)).join(",");
-  }
+  // Bare Norge, og 10 treff. Vi ber ikke om "nær meg": det dyttet småting som
+  // "Fagernesveien" nær deg foran selve tettstedet Fagernes.
+  const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10"
+    + "&countrycodes=no&accept-language=no&addressdetails=1&q=" + encodeURIComponent(q);
 
   try {
     const res = await fetch(url);
     if (!res.ok) throw new Error("Søk svarte " + res.status);
     const places = await res.json();
+
+    // Byer, tettsteder og bygder først, så adresser, butikker osv.
+    const towns = ["city", "town", "village", "hamlet", "municipality", "suburb"];
+    const rank = (p) => (towns.includes(p.addresstype) ? 0 : 1);
+    places.sort((a, b) => rank(a) - rank(b));
 
     box.textContent = "";
     if (places.length === 0) {
@@ -53,7 +55,7 @@ async function searchPlace(q) {
     for (const p of places) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.textContent = p.display_name; // textContent: trygt, tolkes aldri som HTML
+      btn.textContent = placeLabel(p); // textContent: trygt, tolkes aldri som HTML
       btn.addEventListener("click", () => {
         box.textContent = "";
         showRoute(Number(p.lat), Number(p.lon), p.name || p.display_name);
@@ -64,6 +66,21 @@ async function searchPlace(q) {
     console.log(err);
     box.textContent = "Fikk ikke søkt. Sjekk dekningen og prøv igjen.";
   }
+}
+
+// Kort navn som er lett å kjenne igjen: "Fagernes – Nord-Aurdal, Innlandet · 180 km"
+function placeLabel(p) {
+  const a = p.address || {};
+  const name = p.name || p.display_name.split(",")[0];
+  const where = [a.municipality || a.city || a.town || a.village, a.county]
+    .filter((x) => x && x !== name).join(", ");
+  let label = where ? name + " – " + where : p.display_name;
+  if (lastPos) {
+    const km = distanceMeters(lastPos.coords.latitude, lastPos.coords.longitude,
+      Number(p.lat), Number(p.lon)) / 1000;
+    label += " · " + Math.round(km) + " km";
+  }
+  return label;
 }
 
 // Hent veien fra der du er til målet, og tegn den på kartet
@@ -118,4 +135,53 @@ function clearRoute() {
   routeLine = routeTarget = null;
   $("routeInfo").textContent = "";
   $("routeClear").hidden = true;
+}
+
+// ---------------------------------------------------------------------
+//  Hold fingeren stille på kartet i 3 sekunder for å velge mål der
+// ---------------------------------------------------------------------
+// Kartet lages først når du trykker Start, så vi kobler oss på etter det.
+$("startBtn").addEventListener("click", setupLongPress);
+
+function setupLongPress() {
+  const el = map.getContainer();
+  const fingers = new Set(); // hvor mange fingre er på skjermen
+  let timer = null;
+  let startX = 0, startY = 0;
+
+  const cancel = () => {
+    clearTimeout(timer);
+    timer = null;
+  };
+
+  el.addEventListener("pointerdown", (e) => {
+    fingers.add(e.pointerId);
+    cancel();
+    if (fingers.size > 1) return; // to fingre = zoom, ikke langt trykk
+    startX = e.clientX;
+    startY = e.clientY;
+    const latlng = map.mouseEventToLatLng(e);
+    timer = setTimeout(() => {
+      timer = null;
+      if (navigator.vibrate) navigator.vibrate(60); // liten dirring som kvittering (Android)
+      $("routePanel").hidden = false;
+      $("routeResults").textContent = "";
+      showRoute(latlng.lat, latlng.lng, "Valgt punkt");
+    }, 3000);
+  });
+
+  // Flytter du fingeren mer enn litt, er det kartdraging og ikke et langt trykk
+  el.addEventListener("pointermove", (e) => {
+    if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) cancel();
+  });
+
+  const up = (e) => {
+    fingers.delete(e.pointerId);
+    cancel();
+  };
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+
+  // Ikke vis telefonens egen meny når du holder inne
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
 }
