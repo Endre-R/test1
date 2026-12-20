@@ -91,8 +91,7 @@ function onPosition(pos) {
   $("status").textContent = "";
   const { latitude, longitude, heading } = pos.coords;
 
-  meMarker.setLatLng([latitude, longitude]);
-  if (follow) map.setView([latitude, longitude], map.getZoom(), { animate: true });
+  moveMarkerSmooth(pos); // motion.js: pilen glir dit (og kartet følger), i stedet for å hoppe
 
   showSpeed(pos, lastPos);
   rotateArrow(heading);          // TODO 5 (bonus)

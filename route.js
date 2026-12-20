@@ -191,7 +191,7 @@ function prepareEta(route) {
 // Avstand fra deg til ett stykke av streken (fra punkt A til B), og hvor langt fra B du er.
 // Vi later som jorda er flat i nærheten av deg (helt greit på noen hundre meter).
 function distToSegment(lat, lon, A, B) {
-  const kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540; // meter per grad
+  const ky = 111195, kx = ky * Math.cos(lat * Math.PI / 180); // meter per grad (samme jord som distanceMeters)
   const ax = (A[1] - lon) * kx, ay = (A[0] - lat) * ky;
   const bx = (B[1] - lon) * kx, by = (B[0] - lat) * ky;
   const dx = bx - ax, dy = by - ay;
@@ -263,7 +263,7 @@ async function reroute() {
 //  Vi bruker touch-hendelser (telefon) og mus (PC). Pointer-hendelser ble avbrutt
 //  av telefonen selv når den oppdaget et langt trykk, så de er droppet for fingre.
 const HOLD_MS = 3000;
-const ROUTE_VERSION = "v13"; // vises nederst på startskjermen, så du ser at ny fil er lastet
+const ROUTE_VERSION = "v14"; // vises nederst på startskjermen, så du ser at ny fil er lastet
 if ($("ver")) $("ver").textContent = "Versjon " + ROUTE_VERSION;
 
 // Kartet lages først når du trykker Start, så vi kobler oss på etter det.
